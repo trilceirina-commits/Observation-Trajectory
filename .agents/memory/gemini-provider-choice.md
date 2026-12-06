@@ -1,10 +1,10 @@
 ---
 name: Gemini provider choice
-description: Why the imported app uses a lighter Gemini model rather than the original Pro default
+description: The app uses Replit's managed Gemini integration on the Pro model
 ---
 
-Prefer a Gemini option that works within the user's existing quota rather than assuming they want to enable paid Google billing.
+The app runs on Replit's managed Gemini integration with the default Pro model (gemini-3.1-pro-preview), billed through Replit, matching the Curriculum Analyzer.
 
-**Why:** During import setup, the original Pro model reported zero free-tier quota. The user chose to check a free-tier alternative instead of enabling billing. A Flash Lite request and a fictional lesson planning check succeeded.
+**Why:** A free-tier AI Studio key had zero Pro quota, and Flash Lite was too light for the nuanced parts of the write-up (high-inference flags, norms check, behavior-label language). The owner chose the Replit integration over Google billing.
 
-**How to apply:** Preserve that choice when adjusting AI configuration. Recheck availability when changing models; appearing in Google's model list does not guarantee a model accepts generation requests or has quota. Do not promise that successful requests guarantee future free usage.
+**How to apply:** Don't set GEMINI_MODEL or switch to a lighter model without asking the owner. Don't edit app code through the agent; the owner makes code changes outside Replit and pulls them.
