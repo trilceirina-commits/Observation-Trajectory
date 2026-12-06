@@ -37,3 +37,12 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 - `npm test`
 - `npm run typecheck`
 - `npm run build` then `npm start` (what publishing runs)
+
+## Running on Replit
+
+- Runtime: Node.js 22. The test runner requires Node.js 22.12 or newer.
+- Use the **Run** button to start the `Start application` workflow (`npm run dev`).
+- Express serves the app and API together on `0.0.0.0:5000`; Vite provides live reload in development.
+- Set `APP_ACCESS_CODES` and `SESSION_SECRET` in Secrets before signing in.
+- AI planning and write-ups also require either the managed Gemini variables listed above or a direct `GEMINI_API_KEY`. Do not enable `AI_MOCK` for real observations.
+- To verify an installation, run `npm run typecheck`, `npm test`, and `npm run build`.
