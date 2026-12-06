@@ -140,7 +140,16 @@ async function handle(req: Request, res: Response, work: () => Promise<unknown>)
       return;
     }
     if (error instanceof Error && error.message === "AI_NOT_CONFIGURED") {
-      reply.error(503, "The AI connection isn't set up yet. Add the Gemini integration in Replit, then try again.");
+      reply.error(503, "The AI connection isn't set up yet. Connect an AI integration in Replit, then try again.");
+      return;
+    }
+    const status = (error as { status?: unknown })?.status;
+    if (status === 429) {
+      reply.error(503, "The AI service is busy or has reached its usage limit right now. Your work is still here. Wait a few minutes and try again, and if it keeps happening, the AI account's limit may need to be raised.");
+      return;
+    }
+    if (status === 401 || status === 403) {
+      reply.error(503, "The AI connection was turned away. The integration or key may need to be reconnected in Replit.");
       return;
     }
     console.log(JSON.stringify({ error: error instanceof Error ? error.name : "unknown" }));

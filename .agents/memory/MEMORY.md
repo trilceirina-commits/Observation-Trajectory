@@ -1,1 +1,1 @@
-- [Gemini provider choice](gemini-provider-choice.md) — Replit's managed Gemini integration on the Pro model; don't switch models without asking.
+- [AI provider choice](gemini-provider-choice.md) — Replit AI Integrations; server/ai.ts picks Gemini, then Claude, then OpenAI. Don't switch models without asking.

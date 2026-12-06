@@ -147,3 +147,18 @@ describe("prompts", () => {
     expect(p).toContain("never assign or suggest a rubric level");
   });
 });
+
+describe("provider choice", async () => {
+  const { resolveProvider, modelFor } = await import("../server/ai");
+  it("prefers Replit integrations in order: Gemini, Anthropic, OpenAI", () => {
+    expect(resolveProvider({ AI_INTEGRATIONS_ANTHROPIC_API_KEY: "a", AI_INTEGRATIONS_ANTHROPIC_BASE_URL: "u", AI_INTEGRATIONS_OPENAI_API_KEY: "o", AI_INTEGRATIONS_OPENAI_BASE_URL: "u" })?.provider).toBe("anthropic");
+    expect(resolveProvider({ AI_INTEGRATIONS_OPENAI_API_KEY: "o", AI_INTEGRATIONS_OPENAI_BASE_URL: "u", GEMINI_API_KEY: "g" })?.provider).toBe("openai");
+    expect(resolveProvider({ GEMINI_API_KEY: "g" })?.provider).toBe("gemini");
+    expect(resolveProvider({})).toBeNull();
+  });
+  it("uses sensible default models and honors AI_MODEL", () => {
+    expect(modelFor("anthropic", {})).toBe("claude-sonnet-5");
+    expect(modelFor("gemini", {})).toBe("gemini-3.1-pro-preview");
+    expect(modelFor("openai", { AI_MODEL: "gpt-4.1" })).toBe("gpt-4.1");
+  });
+});

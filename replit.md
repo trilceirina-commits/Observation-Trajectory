@@ -26,8 +26,8 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 | --- | --- |
 | `APP_ACCESS_CODES` | One or more access codes, comma separated, for example `ma-pilot-2026` |
 | `SESSION_SECRET` | Any long random string (16+ characters), used to sign the access cookie |
-| Gemini integration | Add Replit's managed Gemini integration, which sets `AI_INTEGRATIONS_GEMINI_BASE_URL` and `AI_INTEGRATIONS_GEMINI_API_KEY`. Or set `GEMINI_API_KEY` directly |
-| `GEMINI_MODEL` (optional) | Defaults to `gemini-3.1-pro-preview`, the same model as the Curriculum Analyzer |
+| AI connection | Any one of Replit's AI Integrations: Gemini (`gemini-3.1-pro-preview`), Anthropic Claude (`claude-sonnet-5`), or OpenAI (`gpt-5.5`). The app uses the first one it finds, in that order. Direct keys also work: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |
+| `AI_MODEL` (optional) | Overrides the default model for whichever provider is connected |
 | `AI_MOCK` (testing only) | Set to `1` to use canned answers without spending AI calls |
 
 ## Commands
@@ -45,5 +45,5 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 - Express serves the app and API together on `0.0.0.0:5000`; Vite provides live reload in development.
 - Set `APP_ACCESS_CODES` and `SESSION_SECRET` in Secrets before signing in.
 - AI planning and write-ups also require either the managed Gemini variables listed above or a direct `GEMINI_API_KEY`. Do not enable `AI_MOCK` for real observations.
-- AI runs through Replit's managed Gemini integration on the Pro model (`gemini-3.1-pro-preview`, the same model as the Curriculum Analyzer). No `GEMINI_MODEL` override is set. A direct AI Studio key on the free tier has no Pro quota, so don't fall back to one without billing.
+- AI runs through Replit AI Integrations. All AI calls live in `server/ai.ts`, which picks Gemini, then Anthropic, then OpenAI, whichever is connected. A free-tier AI Studio key has no Pro quota, so don't fall back to one without billing.
 - To verify an installation, run `npm run typecheck`, `npm test`, and `npm run build`.
