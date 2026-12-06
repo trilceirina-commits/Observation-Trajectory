@@ -1,7 +1,4 @@
-import { randomUUID } from "node:crypto";
-import type {
-  DraftBlock, LensCard, LookFor, PostDraft, PreAnalysis,
-} from "../shared/types.js";
+import type { Feedback, FeedbackBlock, LookForResult } from "../shared/types.js";
 import { LEVELS } from "../shared/dese.js";
 
 /** Plain-text cleanup applied to every string the AI returns. */
@@ -12,7 +9,6 @@ export function clean(value: unknown): string {
     .replace(/__(.+?)__/g, "$1")
     .replace(/^\s*#{1,6}\s+/gm, "")
     .replace(/\*/g, "")
-    // Em dashes: a spaced or unspaced dash between words becomes a comma.
     .replace(/\s*—\s*/g, ", ")
     .replace(/\s*–\s*(?=[A-Za-z])/g, ", ")
     .replace(/,\s*,/g, ",")
@@ -45,66 +41,41 @@ function indicatorOr(value: unknown, allowed: string[]): string {
   return allowed.includes(v) ? v : allowed[0] ?? "";
 }
 
-export function parsePre(text: string, allowed: string[]): PreAnalysis {
+export function parseLookFors(text: string, allowed: string[]): LookForResult {
   const raw = obj(parseJsonText(text));
-  const result: PreAnalysis = {
-    strengths: list(raw.strengths).map(obj).map(s => ({
-      text: clean(s.text), indicator: indicatorOr(s.indicator, allowed),
-    })).filter(s => s.text),
-    gaps: list(raw.gaps).map(obj).map(g => ({
-      moment: clean(g.moment), who: clean(g.who), why: clean(g.why), indicator: indicatorOr(g.indicator, allowed),
-    })).filter(g => g.moment || g.why),
-    lookFors: list(raw.lookFors).map(obj).map((l): LookFor => ({
-      id: randomUUID().slice(0, 8),
-      text: clean(l.text),
-      indicator: indicatorOr(l.indicator, allowed),
-      source: l.source === "gap" ? "gap" : "strength",
-    })).filter(l => l.text),
-    conferenceQuestions: strings(raw.conferenceQuestions, 8),
-    reflectionPrompts: strings(raw.reflectionPrompts, 5),
-    notInPlan: strings(raw.notInPlan, 8),
-  };
-  if (!result.strengths.length && !result.gaps.length && !result.lookFors.length) throw new Error("EMPTY");
-  return result;
-}
-
-export function parseLensCard(text: string, selectedIds: string[], allowed: string[]): LensCard {
-  const raw = obj(parseJsonText(text));
-  const items = list(raw.lookFors).map(obj).map((l, i) => ({
-    id: selectedIds.includes(clean(l.id)) ? clean(l.id) : selectedIds[i] ?? randomUUID().slice(0, 8),
+  const lookFors = list(raw.lookFors).map(obj).map(l => ({
     text: clean(l.text),
+    why: clean(l.why),
     indicator: indicatorOr(l.indicator, allowed),
-  })).filter(l => l.text);
-  if (!items.length) throw new Error("EMPTY");
-  return {
-    feedbackFocus: clean(raw.feedbackFocus),
-    lookFors: items,
-    reminder: clean(raw.reminder) || "Write what you see and hear, not what it means yet.",
-  };
+  })).filter(l => l.text).slice(0, 6);
+  if (!lookFors.length) throw new Error("EMPTY");
+  return { lookFors, notInPlan: strings(raw.notInPlan, 3) };
 }
 
-export function parsePost(text: string, allowed: string[]): PostDraft {
+export const NOT_ENOUGH = "Not enough evidence";
+
+function level(value: unknown): string {
+  const v = clean(value).toLowerCase();
+  return LEVELS.find(l => l.toLowerCase() === v) ?? NOT_ENOUGH;
+}
+
+export function parseFeedback(text: string, allowed: string[]): Feedback {
   const raw = obj(parseJsonText(text));
-  const blocks: DraftBlock[] = list(raw.blocks).map(obj).map(b => {
-    const byLevel = new Map(list(b.levelEvidence).map(obj).map(l => [clean(l.level).toLowerCase(), clean(l.evidence)]));
-    return {
-      indicator: indicatorOr(b.indicator, allowed),
-      claim: clean(b.claim),
-      evidence: strings(b.evidence, 6),
-      impact: clean(b.impact),
-      levelEvidence: LEVELS.map(level => ({
-        level, evidence: byLevel.get(level.toLowerCase()) || "No evidence in the notes",
-      })),
-      notEnough: clean(b.notEnough),
-    };
-  });
-  // Make sure every focus indicator has a block, in the chosen order.
+  const blocks: FeedbackBlock[] = list(raw.blocks).map(obj).map(b => ({
+    indicator: indicatorOr(b.indicator, allowed),
+    claim: clean(b.claim),
+    evidence: strings(b.evidence, 6),
+    impact: clean(b.impact),
+    judgmentLevel: level(b.judgmentLevel),
+    judgment: clean(b.judgment),
+  }));
+  if (!blocks.length) throw new Error("EMPTY");
+  // Every focus indicator gets a block, in the chosen order.
   const ordered = allowed.map(code => blocks.find(b => b.indicator === code) ?? {
     indicator: code, claim: "", evidence: [], impact: "",
-    levelEvidence: LEVELS.map(level => ({ level, evidence: "No evidence in the notes" })),
-    notEnough: "The draft didn't include this indicator. Try drafting again, or write it from your notes.",
+    judgmentLevel: NOT_ENOUGH,
+    judgment: "The draft didn't cover this indicator. Try drafting again, or write it from your notes.",
   });
-  if (!blocks.length) throw new Error("EMPTY");
   const flags = obj(raw.flags);
   const conference = obj(raw.conference);
   return {
@@ -115,7 +86,6 @@ export function parsePost(text: string, allowed: string[]): PostDraft {
         note: clean(h.note), question: clean(h.question),
       })).filter(h => h.note),
       normsCheck: strings(flags.normsCheck),
-      redirectPattern: clean(flags.redirectPattern),
     },
     participationPattern: clean(raw.participationPattern),
     conference: {

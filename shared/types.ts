@@ -12,82 +12,29 @@ export interface SetupInfo {
   teacherLabel: string;
   grade: string;
   content: string;
-  date: string;
   focusIndicators: string[];
-  practiceGoal: string;
   lenses: LensId[];
-  classContext: string;
   lessonText: string;
 }
 
-export interface Strength {
-  text: string;
-  indicator: string;
-}
-
-export interface Gap {
-  moment: string;
-  who: string;
-  why: string;
-  indicator: string;
-}
-
 export interface LookFor {
-  id: string;
-  text: string;
+  text: string; // something the principal can watch for
+  why: string; // the moment in the lesson that makes it worth watching
   indicator: string;
-  source: "strength" | "gap";
 }
 
-export interface PreAnalysis {
-  strengths: Strength[];
-  gaps: Gap[];
+export interface LookForResult {
   lookFors: LookFor[];
-  conferenceQuestions: string[];
-  reflectionPrompts: string[];
   notInPlan: string[];
 }
 
-export interface LensCardItem {
-  id: string;
-  text: string;
-  indicator: string;
-}
-
-export interface LensCard {
-  feedbackFocus: string;
-  lookFors: LensCardItem[];
-  reminder: string;
-}
-
-export interface NoteLine {
-  id: string;
-  time: string; // ISO timestamp
-  text: string;
-  tags: string[]; // lens card item ids
-}
-
-export interface TallyRow {
-  id: string;
-  label: string; // initials or seat number only
-  calledOn: number;
-  talk: number;
-  redirected: number;
-  redirectNotes: string[];
-}
-
-export interface LevelEvidence {
-  level: string;
-  evidence: string;
-}
-
-export interface DraftBlock {
+export interface FeedbackBlock {
   indicator: string;
   claim: string;
   evidence: string[];
   impact: string;
-  levelEvidence: LevelEvidence[];
-  notEnough: string;
+  judgmentLevel: string; // one of the four DESE levels, or "Not enough evidence"
+  judgment: string;
 }
 
 export interface HighInferenceFlag {
@@ -95,13 +42,12 @@ export interface HighInferenceFlag {
   question: string;
 }
 
-export interface PostDraft {
-  blocks: DraftBlock[];
+export interface Feedback {
+  blocks: FeedbackBlock[];
   flags: {
     thinEvidence: string[];
     highInference: HighInferenceFlag[];
     normsCheck: string[];
-    redirectPattern: string;
   };
   participationPattern: string;
   conference: {
@@ -111,23 +57,13 @@ export interface PostDraft {
   };
 }
 
-export interface PreRequest {
+export interface LookForRequest {
   setup: SetupInfo;
   file?: LessonFile;
 }
 
-export interface LensCardRequest {
+export interface FeedbackRequest {
   setup: SetupInfo;
-  selected: LookFor[];
-  preconferenceNotes: string;
-}
-
-export interface PostRequest {
-  setup: SetupInfo;
-  pre: PreAnalysis | null;
-  lensCard: LensCard | null;
-  preconferenceNotes: string;
-  notes: NoteLine[];
-  tally: TallyRow[];
-  surprises: string;
+  lookFors: LookFor[];
+  notes: string;
 }

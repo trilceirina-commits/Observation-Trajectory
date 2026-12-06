@@ -52,7 +52,7 @@ export function aiIsConfigured(): boolean {
   return resolveProvider() !== null;
 }
 
-export type Stage = "pre" | "lensCard" | "post";
+export type Stage = "lookFors" | "feedback";
 
 export interface AiFile {
   mimeType: string;
@@ -79,7 +79,7 @@ export async function generateJson(stage: Stage, prompt: string, file?: AiFile):
   if (!config) throw new Error("AI_NOT_CONFIGURED");
   if (config.provider === "mock") return mockGenerate(stage, prompt);
   const model = modelFor(config.provider);
-  const maxTokens = stage === "lensCard" ? 4096 : 16384;
+  const maxTokens = stage === "lookFors" ? 8192 : 16384;
 
   if (config.provider === "gemini") {
     const ai = client(config, () => new GoogleGenAI(config.baseUrl

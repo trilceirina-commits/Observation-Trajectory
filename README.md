@@ -2,14 +2,12 @@
 
 A formal observation cycle for a Massachusetts principal, aligned to the DESE Model Classroom Teacher Rubric (June 2024) and the Skillful Leader claim, evidence, impact, judgment write-up.
 
-Six steps for each observation:
+One screen, laid out like the Curriculum Analyzer:
 
-1. Setup: teacher label, grade, content, focus indicators (II-A and II-B by default, up to 3), lenses, and the lesson (PDF, Word, or pasted).
-2. Pre-observation plan (AI): strengths, possible access gaps, look-fors, pre-conference questions, and teacher reflection prompts.
-3. Pre-conference: notes on what the teacher shared, then the AI makes the lens card.
-4. Observation notes: timestamped lines, tags tied to the lens card, a participation tally (initials or seat numbers only) with redirect notes, and "what surprised me". No AI runs here.
-5. Write-up draft (AI): claim, evidence, impact for each indicator, with the judgment left for the principal, plus evidence flags and a participation pattern.
-6. Post-conference: an editable conference plan and the next steps agreed on.
+- Sidebar: quick clicks for teacher (recent teachers are remembered), grade, subject, focus indicators (II-A and II-B by default, up to 3), and lenses, plus an optional lesson upload or paste.
+- Uploading the lesson gives 4 to 6 look-fors at the top of the main page.
+- Main page: one large notes box. Each new line gets a time stamp (can be turned off).
+- Draft feedback: claim, evidence, impact, and a drafted judgment (DESE level plus a sentence) for each focus indicator, with evidence checks, a participation pattern, and a post-conference plan. Everything is labeled as a draft for the principal to review.
 
 Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), Multilingual Learners, Students with Disabilities (IEP and 504), Language-Based Learning Disabilities, and Beyond Done.
 
