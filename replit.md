@@ -45,4 +45,5 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 - Express serves the app and API together on `0.0.0.0:5000`; Vite provides live reload in development.
 - Set `APP_ACCESS_CODES` and `SESSION_SECRET` in Secrets before signing in.
 - AI planning and write-ups also require either the managed Gemini variables listed above or a direct `GEMINI_API_KEY`. Do not enable `AI_MOCK` for real observations.
+- This workspace sets `GEMINI_MODEL=gemini-flash-lite-latest`. A live request succeeded after the original Pro model reported zero free-tier quota. Google quota and model availability can change.
 - To verify an installation, run `npm run typecheck`, `npm test`, and `npm run build`.

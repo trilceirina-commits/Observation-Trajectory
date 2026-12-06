@@ -1,0 +1,1 @@
+- [Gemini provider choice](gemini-provider-choice.md) — user chose a working free-tier alternative rather than enabling paid Pro quota; model listings do not guarantee availability.
