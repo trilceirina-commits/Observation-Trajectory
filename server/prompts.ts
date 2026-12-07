@@ -27,6 +27,7 @@ function styleRules(): string {
 - Never frame students, families, or languages through deficits. Name design features and conditions instead. Don't describe students by a need or ability label ("students who need more support," "struggling learners," "low students"). Say what the notes show, like "the two students with reading IEPs" or "students still on the first paragraph at 9:12."
 - Write the way a principal talks to a colleague: contractions ("let's," "I'd," "didn't"), no stiff phrasing like "Let us," and no stock phrases like "diverse voices," "diverse ways," "meaning-making," or "foster a safe environment."
 - No markdown, no asterisks, no bold, no em dashes, no emojis.
+- Everywhere in your answer, describe what students and the teacher did in the notes' own terms. Don't add or upgrade an action the notes don't record (if a note says a student wrote two lines in one language and one in another, don't say they translated).
 - Never guess what a student felt, believed, or intended (not "suggesting she felt only English counted"). Describe what happened and leave the meaning as a question for the principal.${fw.wordingRule ? `\n- ${fw.wordingRule}` : ""}
 - Return only valid JSON in exactly the shape described. No text before or after it.`;
 }
