@@ -186,6 +186,7 @@ describe("versions (FRAMEWORK secret)", () => {
       expect(p).toContain("InTASC");
       expect(p).toContain("S3 Learning Environments");
       expect(p).not.toMatch(/Massachusetts|DESE|North Carolina/);
+      expect(p).toContain("Don't use the words \"equity,\"");
       expect(buildFeedbackPrompt({ setup: natSetup, lookFors: [], notes: "n" })).toContain("Beginning, Developing, Proficient, Distinguished");
     } finally {
       delete process.env.FRAMEWORK;

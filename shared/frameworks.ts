@@ -33,6 +33,8 @@ export interface Framework {
   proficientFrom: number;
   /** An example label for the prompts, like "II-A Instruction". */
   example: string;
+  /** Extra wording rule for this version, if any. */
+  wordingRule?: string;
 }
 
 export const MAX_INDICATORS = 3;
@@ -144,6 +146,7 @@ const NATIONAL: Framework = {
   levels: ["Beginning", "Developing", "Proficient", "Distinguished"],
   proficientFrom: 2,
   example: "S3 Learning Environments",
+  wordingRule: "Don't use the words \"equity,\" \"equitable,\" or \"inequitable.\" Say what you mean in terms of access, participation, and opportunity to learn.",
 };
 
 export const FRAMEWORKS: Record<FrameworkId, Framework> = { MA, NC, NATIONAL };
