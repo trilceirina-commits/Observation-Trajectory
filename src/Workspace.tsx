@@ -512,7 +512,7 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
       ))}
 
       <div className="flex flex-col gap-3 rounded-xl border border-line bg-card/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">That's the write-up for the evaluation (Copy write-up also brings the conference plan along). Everything below is for you, to check your evidence and get ready for the conversation with the teacher.</p>
+        <p className="text-sm text-muted">That's the write-up for the observation (Copy write-up also brings the conference plan along). Everything below is for you, to check your evidence and get ready for the conversation with the teacher.</p>
         <div className="flex shrink-0 flex-wrap gap-2">
           <CopyWriteUp obs={obs} />
           <CopyPrep obs={obs} />
