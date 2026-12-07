@@ -1,11 +1,19 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "../server/app";
 import { clean, parseFeedback, parseLookFors } from "../server/parse";
 import { buildFeedbackPrompt, buildLookForPrompt } from "../server/prompts";
 import type { SetupInfo } from "../shared/types";
 
+// Tests start on the default (MA) version, whatever FRAMEWORK the project has set.
+const projectFramework = process.env.FRAMEWORK;
+afterAll(() => {
+  if (projectFramework === undefined) delete process.env.FRAMEWORK;
+  else process.env.FRAMEWORK = projectFramework;
+});
+
 beforeAll(() => {
+  delete process.env.FRAMEWORK;
   process.env.AI_MOCK = "1";
   process.env.AI_MOCK_DELAY_MS = "0";
   process.env.SESSION_SECRET = "test-secret-at-least-16";
