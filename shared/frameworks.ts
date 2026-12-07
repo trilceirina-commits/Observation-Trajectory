@@ -41,6 +41,8 @@ export const MAX_INDICATORS = 3;
 
 // DESE Model Classroom Teacher Rubric (June 2024), used as written.
 // https://www.doe.mass.edu/edeval/rubrics/teacher-rubric.pdf
+const NO_EQUITY_WORDS = "Don't use the words \"equity,\" \"equitable,\" or \"inequitable.\" Say what you mean in terms of access, participation, and opportunity to learn.";
+
 const MA: Framework = {
   id: "MA",
   appName: "MA Observation Trajectory",
@@ -116,6 +118,7 @@ const NC: Framework = {
   levels: ["Not Demonstrated", "Developing", "Proficient", "Accomplished", "Distinguished"],
   proficientFrom: 2,
   example: "IIa Provide a nurturing environment for each child",
+  wordingRule: NO_EQUITY_WORDS,
 };
 
 // InTASC Model Core Teaching Standards (CCSSO), a general set any state can map to.
@@ -146,7 +149,7 @@ const NATIONAL: Framework = {
   levels: ["Beginning", "Developing", "Proficient", "Distinguished"],
   proficientFrom: 2,
   example: "S3 Learning Environments",
-  wordingRule: "Don't use the words \"equity,\" \"equitable,\" or \"inequitable.\" Say what you mean in terms of access, participation, and opportunity to learn.",
+  wordingRule: NO_EQUITY_WORDS,
 };
 
 export const FRAMEWORKS: Record<FrameworkId, Framework> = { MA, NC, NATIONAL };

@@ -165,6 +165,7 @@ describe("versions (FRAMEWORK secret)", () => {
       expect(p).toContain("IIa Provide a nurturing environment for each child");
       expect(p).toContain("Accomplished");
       expect(p).not.toMatch(/Massachusetts|DESE|Skillful Leader/);
+      expect(p).toContain("Don't use the words \"equity,\"");
       const { app, cookie } = await signedIn();
       expect((await request(app).get("/api/access")).body.framework).toBe("NC");
       expect((await request(app).post("/api/look-fors").set("Cookie", cookie).send({ setup })).status).toBe(400);
