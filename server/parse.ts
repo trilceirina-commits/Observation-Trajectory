@@ -1,5 +1,5 @@
 import type { Feedback, FeedbackBlock, LookForResult } from "../shared/types.js";
-import { LEVELS } from "../shared/dese.js";
+import { serverFramework } from "./framework.js";
 
 /** Plain-text cleanup applied to every string the AI returns. */
 export function clean(value: unknown): string {
@@ -37,8 +37,8 @@ export function parseJsonText(text: string): unknown {
 }
 
 function indicatorOr(value: unknown, allowed: string[]): string {
-  const v = clean(value).toUpperCase().split(/\s/)[0];
-  return allowed.includes(v) ? v : allowed[0] ?? "";
+  const v = clean(value).split(/\s/)[0].replace(/[.:,;]+$/, "").toUpperCase();
+  return allowed.find(a => a.toUpperCase() === v) ?? allowed[0] ?? "";
 }
 
 export function parseLookFors(text: string, allowed: string[]): LookForResult {
@@ -56,7 +56,7 @@ export const NOT_ENOUGH = "Not enough evidence";
 
 function level(value: unknown): string {
   const v = clean(value).toLowerCase();
-  return LEVELS.find(l => l.toLowerCase() === v) ?? NOT_ENOUGH;
+  return serverFramework().levels.find(l => l.toLowerCase() === v) ?? NOT_ENOUGH;
 }
 
 export function parseFeedback(text: string, allowed: string[]): Feedback {

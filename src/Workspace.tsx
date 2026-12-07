@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Feedback, LensId, LookForResult } from "../shared/types";
-import { INDICATORS, MAX_INDICATORS, indicatorLabel } from "../shared/dese";
+import { MAX_INDICATORS, indicatorLabel } from "../shared/frameworks";
+import { fw } from "./lib/framework";
 import { LENSES } from "../shared/lenses";
 import { postStream, readFileBase64 } from "./lib/api";
 import {
@@ -11,7 +12,6 @@ import { conferencePrepText, feedbackText } from "./lib/feedbackText";
 
 const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 const SUBJECTS = ["ELA", "Math", "Science", "Social Studies", "Arts", "World Languages", "PE and Health", "Other"];
-const MAIN_INDICATORS = ["I-A", "I-B", "I-C", "II-A", "II-B", "II-C"];
 
 type View = "notes" | "feedback";
 
@@ -47,7 +47,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
 
   async function getLookFors(useFile: File | null) {
     if (s.focusIndicators.length === 0) {
-      setLookForError("Pick at least one focus indicator first.");
+      setLookForError(`Pick at least one focus ${fw().unit} first.`);
       return;
     }
     setLookForBusy(true);
@@ -68,7 +68,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
 
   async function draftFeedback() {
     if (s.focusIndicators.length === 0) {
-      setFeedbackError("Pick at least one focus indicator in the sidebar first.");
+      setFeedbackError(`Pick at least one focus ${fw().unit} in the sidebar first.`);
       setView("feedback");
       return;
     }
@@ -118,14 +118,15 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
 
   const noteWords = obs.notes.replace(/\[[^\]]*\]/g, "").trim().split(/\s+/).filter(Boolean).length;
   const canDraft = noteWords >= 5 && !feedbackBusy && s.focusIndicators.length > 0;
-  const indicatorList = showAllIndicators ? INDICATORS : INDICATORS.filter(i => MAIN_INDICATORS.includes(i.code) || s.focusIndicators.includes(i.code));
+  const framework = fw();
+  const indicatorList = showAllIndicators ? framework.indicators : framework.indicators.filter(i => framework.main.includes(i.code) || s.focusIndicators.includes(i.code));
 
   return (
     <div className="flex min-h-[100dvh] w-full flex-col overflow-hidden bg-paper md:flex-row">
       {/* Sidebar */}
       <aside className="flex w-full shrink-0 flex-col overflow-y-auto border-r border-line bg-card/40 md:h-[100dvh] md:w-[380px]">
         <div className="p-6 md:p-8">
-          <h1 className="mb-1.5 font-serif text-[1.6rem] tracking-tight text-sage">Observation Trajectory</h1>
+          <h1 className="mb-1.5 font-serif text-[1.6rem] tracking-tight text-sage">{framework.appName}</h1>
           <p className="mb-7 text-[0.85rem] leading-relaxed text-muted">
             Set up the visit, upload the lesson for look-fors, take notes, and draft claim, evidence, impact, and judgment.
           </p>
@@ -154,7 +155,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
           <SideLabel className="mt-6">Subject</SideLabel>
           <Chips options={SUBJECTS} value={s.content} onPick={c => setSetup({ content: s.content === c ? "" : c })} />
 
-          <SideLabel className="mt-6" right={`${s.focusIndicators.length} of ${MAX_INDICATORS}`}>Focus indicators</SideLabel>
+          <SideLabel className="mt-6" right={`${s.focusIndicators.length} of ${MAX_INDICATORS}`}>Focus {framework.unitPlural}</SideLabel>
           <div className="flex flex-col gap-1.5">
             {indicatorList.map(i => {
               const on = s.focusIndicators.includes(i.code);
@@ -173,7 +174,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
             })}
           </div>
           <button type="button" className="mt-2 text-xs text-sage underline" onClick={() => setShowAllIndicators(!showAllIndicators)}>
-            {showAllIndicators ? "Show fewer" : "Show Standards III and IV"}
+            {showAllIndicators ? "Show fewer" : framework.showMoreLabel}
           </button>
 
           <SideLabel className="mt-6">Lenses</SideLabel>
@@ -452,18 +453,18 @@ function Loading() {
     <div className="flex flex-col items-center justify-center py-24 text-center" role="status" aria-live="polite">
       <span className="mb-6 h-12 w-12 animate-spin rounded-full border-4 border-sage border-t-transparent" />
       <h3 className="mb-3 font-serif text-2xl">Drafting your feedback</h3>
-      <p className="max-w-md text-muted">Reading your notes and organizing claim, evidence, impact, and judgment for each indicator. This usually takes a minute or two.</p>
+      <p className="max-w-md text-muted">Reading your notes and organizing claim, evidence, impact, and judgment for each {fw().unit}. This usually takes a minute or two.</p>
     </div>
   );
 }
 
 function levelStyle(level: string): string {
-  if (level === "Exemplary" || level === "Proficient") return "bg-sage-soft text-sage";
-  if (level === "Needs Improvement" || level === "Unsatisfactory") return "bg-terra-soft text-terra";
-  return "bg-card text-muted";
+  const i = fw().levels.indexOf(level);
+  if (i === -1) return "bg-card text-muted";
+  return i >= fw().proficientFrom ? "bg-sage-soft text-sage" : "bg-terra-soft text-terra";
 }
 
-const WRITE_UP_TITLE = "Copies the write-up for the district template: each indicator's claim, evidence, impact, and judgment.";
+const WRITE_UP_TITLE = "Copies the write-up for the district template: each focus area's claim, evidence, impact, and judgment.";
 const PREP_TITLE = "Copies your conference prep: the evidence checks, the participation pattern, and the conference plan. Paste it into your own notes, not the evaluation.";
 
 function CopyWriteUp({ obs }: { obs: Observation }) {
@@ -494,7 +495,7 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
 
       {f.blocks.map(b => (
         <section key={b.indicator} className="rounded-xl border border-line bg-white p-6 shadow-sm">
-          <h3 className="mb-4 font-serif text-xl text-sage">{indicatorLabel(b.indicator)}</h3>
+          <h3 className="mb-4 font-serif text-xl text-sage">{indicatorLabel(fw(), b.indicator)}</h3>
           <Part label="Claim">{b.claim || <span className="text-muted">Not enough in the notes.</span>}</Part>
           <Part label="Evidence">
             {b.evidence.length ? (

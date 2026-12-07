@@ -1,13 +1,23 @@
-# Observation Trajectory
+# Observation Trajectory (MA, NC, and National)
 
-A formal observation cycle for a Massachusetts principal, aligned to the DESE Model Classroom Teacher Rubric (June 2024) and the Skillful Leader claim, evidence, impact, judgment write-up.
+A formal observation cycle for a principal: look-fors from the lesson, time-stamped notes, and a drafted claim, evidence, impact, and judgment write-up with a conference plan.
+
+One codebase runs three versions. The `FRAMEWORK` secret picks which one:
+
+| `FRAMEWORK` | App name | Framework |
+| --- | --- | --- |
+| `MA` (default) | MA Observation Trajectory | DESE Model Classroom Teacher Rubric (June 2024) indicators and levels, Skillful Leader write-up |
+| `NC` | NC Observation Trajectory | NC Educator Evaluation System teacher rubric, Standards I to V elements (IIa, IVc, ...) and NC levels (Not Demonstrated to Distinguished) |
+| `NATIONAL` | National Observation Trajectory | InTASC Model Core Teaching Standards (S1 to S10) with general levels (Beginning, Developing, Proficient, Distinguished), for demos |
+
+Each version is its own Replit project imported from this same repository, with its own `FRAMEWORK`, access codes, and AI connection. A fix pushed here reaches all three after each one pulls. Each version's framework lives in `shared/frameworks.ts`.
 
 One screen, laid out like the Curriculum Analyzer:
 
-- Sidebar: quick clicks for teacher (recent teachers are remembered), grade, subject, focus indicators (II-A and II-B by default, up to 3), and lenses, plus an optional lesson upload or paste.
+- Sidebar: quick clicks for teacher (recent teachers are remembered), grade, subject, focus indicators, elements, or standards (two by default, up to 3), and lenses, plus an optional lesson upload or paste.
 - Uploading the lesson gives 4 to 6 look-fors at the top of the main page.
 - Main page: one large notes box. Each new line gets a time stamp (can be turned off).
-- Draft feedback: claim, evidence, impact, and a drafted judgment (DESE level plus a sentence) for each focus indicator, with evidence checks, a participation pattern, and a post-conference plan. Everything is labeled as a draft for the principal to review.
+- Draft feedback: claim, evidence, impact, and a drafted judgment (a level from that version's rubric plus a sentence) for each focus area, with evidence checks, a participation pattern, and a post-conference plan. Everything is labeled as a draft for the principal to review.
 
 Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), Multilingual Learners, Students with Disabilities (IEP and 504), Language-Based Learning Disabilities, and Beyond Done.
 
@@ -22,6 +32,7 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 
 | Secret | What it's for |
 | --- | --- |
+| `FRAMEWORK` | `MA`, `NC`, or `NATIONAL`. Leave it out for MA |
 | `APP_ACCESS_CODES` | One or more access codes, comma separated, for example `ma-pilot-2026` |
 | `SESSION_SECRET` | Any long random string (16+ characters), used to sign the access cookie |
 | AI connection | Any one of Replit's AI Integrations: Gemini (`gemini-3.1-pro-preview`), Anthropic Claude (`claude-sonnet-5`), or OpenAI (`gpt-5.5`). The app uses the first one it finds, in that order. Direct keys also work: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |

@@ -34,7 +34,7 @@ export async function mockGenerate(stage: Stage, prompt: string): Promise<string
         "[9:05] Turn and talk. Both partners talking at the tables near me. S4 and S5 talking in Spanish, then S5: \"the laundromat is a phone store now.\"",
         "[9:12] Popsicle sticks: S2, S9, S11 share. All three from the same table.",
       ],
-      impact: "Most students rehearsed an idea, but the teacher only heard thinking from one table in whole group, so she has a narrow read of where the class is.",
+      impact: "Most students rehearsed an idea, but the teacher only heard thinking from one table in whole group, so they have a narrow read of where the class is.",
       judgmentLevel: "Proficient",
       judgment: "Proficient. Partner talk is strong and consistent, and the next step is getting that thinking into the whole-class discussion.",
     })),

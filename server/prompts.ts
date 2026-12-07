@@ -1,5 +1,6 @@
 import type { FeedbackRequest, LensId, SetupInfo } from "../shared/types.js";
-import { indicatorLabel, LEVELS } from "../shared/dese.js";
+import { indicatorLabel } from "../shared/frameworks.js";
+import { serverFramework } from "./framework.js";
 
 // Lens guidance is shared by the look-for and feedback prompts.
 const LENS_GUIDANCE: Record<LensId, string> = {
@@ -17,14 +18,21 @@ const LENS_GUIDANCE: Record<LensId, string> = {
     "Beyond Done: look at what students do when they finish early. Notice whether it's more of the same work, a privilege or reward for speed, or something meaningful that builds on the learning and connects to classmates or community, and whether the same students tend to finish first or last. Describe early finishers as a pattern, never as individuals.",
 };
 
-const STYLE_RULES = `Writing rules:
+function styleRules(): string {
+  const fw = serverFramework();
+  return `Writing rules:
 - Plain language a busy principal can use right away. Warm, direct, and specific to this lesson.
-- Use DESE indicator codes and names exactly as written (for example "II-A Instruction").
+- Use ${fw.rubricShort} ${fw.unit} codes and names exactly as written (for example "${fw.example}").
 - Don't name scholars or frameworks. Don't invent details that aren't in the material you were given.
 - Never frame students, families, or languages through deficits. Name design features and conditions instead. Don't describe students by a need or ability label ("students who need more support," "struggling learners," "low students"). Say what the notes show, like "the two students with reading IEPs" or "students still on the first paragraph at 9:12."
 - Write the way a principal talks to a colleague: contractions ("let's," "I'd," "didn't"), no stiff phrasing like "Let us," and no stock phrases like "diverse voices," "meaning-making," or "foster a safe environment."
 - No markdown, no asterisks, no bold, no em dashes, no emojis.
 - Return only valid JSON in exactly the shape described. No text before or after it.`;
+}
+
+function cap(t: string): string {
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 
 function lensBlock(lenses: LensId[]): string {
   if (lenses.length === 0) return "Lenses on: none.";
@@ -32,18 +40,20 @@ function lensBlock(lenses: LensId[]): string {
 }
 
 function setupBlock(s: SetupInfo): string {
+  const fw = serverFramework();
   return [
     `Grade: ${s.grade || "not given"}`,
     `Subject: ${s.content || "not given"}`,
-    `Focus indicators: ${s.focusIndicators.map(indicatorLabel).join("; ")}`,
+    `Focus ${fw.unitPlural}: ${s.focusIndicators.map(c => indicatorLabel(fw, c)).join("; ")}`,
   ].join("\n");
 }
 
 export function buildLookForPrompt(setup: SetupInfo, hasFile: boolean): string {
+  const fw = serverFramework();
   const lesson = hasFile
     ? "The lesson is in the attached file."
     : `Lesson:\n"""\n${setup.lessonText}\n"""`;
-  return `A Massachusetts principal is about to walk into a classroom for a formal observation. The district uses the DESE Model Classroom Teacher Rubric (June 2024) as written. Read the lesson and give the principal a few things to look for, so they walk in prepared and curious. You are not evaluating the teacher.
+  return `${cap(fw.principal)} is about to walk into a classroom for a formal observation. The observation uses ${fw.rubric}. Read the lesson and give the principal a few things to look for, so they walk in prepared and curious. You are not evaluating the teacher.
 
 ${setupBlock(setup)}
 
@@ -56,23 +66,24 @@ Return JSON with these keys:
 "lookFors": 4 to 6 items, each:
   {"text": one observable thing to watch or listen for, in low-inference language, starting with a verb like "Notice..." or "Listen for...", under 20 words,
    "why": one short sentence naming the moment in the lesson that makes it worth watching, framed as lesson design, never as a student deficit,
-   "indicator": the focus indicator code it connects to}
+   "indicator": the focus ${fw.unit} code it connects to}
   Include at least one strength worth confirming and at least one place where access to the learning could narrow, using the lenses that are on.
 
 "notInPlan": up to 3 short items that matter for the lenses but aren't in the lesson plan (like how partners are formed or what early finishers do). Empty list if nothing is missing.
 
 Use only these indicator codes: ${setup.focusIndicators.join(", ")}.
 
-${STYLE_RULES}`;
+${styleRules()}`;
 }
 
 export function buildFeedbackPrompt(req: FeedbackRequest): string {
+  const fw = serverFramework();
   const { setup } = req;
   const lookFors = req.lookFors.length
     ? req.lookFors.map(l => `- ${l.text} (${l.indicator})`).join("\n")
     : "None. The principal observed without a lesson plan.";
 
-  return `You are helping a Massachusetts principal turn classroom observation notes into feedback using the claim, evidence, impact, judgment structure from the Skillful Leader approach, aligned to the DESE Model Classroom Teacher Rubric (June 2024). This is a draft. The principal will review and edit everything, including the judgment, before it goes anywhere.
+  return `You are helping ${fw.principal} turn classroom observation notes into feedback using ${fw.writeUp}, aligned to ${fw.rubric}. This is a draft. The principal will review and edit everything, including the judgment, before it goes anywhere.
 
 ${setupBlock(setup)}
 
@@ -93,7 +104,7 @@ Return JSON with these keys:
    "claim": one or two sentences naming a specific, observable pattern in the teacher's practice. Where the lenses apply, the claim itself names which students the practice reached or didn't. Be precise about what kind of access is missing. A student who did the thinking in partner talk (in any language) but wasn't heard in whole group had access to the content and not to the whole-group floor, so say that, and don't group students together under one gap unless the notes show it for each of them.,
    "evidence": 2 to 5 strings taken only from the notes, each starting with its time in brackets if the note has one, quoting the teacher and students where the notes quote them. Never add evidence that isn't in the notes. Every pattern the claim or impact names must have at least one evidence line here that shows it (for example, if the impact says share-outs came from a narrow group, include the note that shows who was called on).,
    "impact": what the evidence shows about the impact on student learning, including which students had access to the thinking and which didn't, and why that matters for this lesson's goal. Say only what the evidence lines above show. When a note connects a teacher direction to what a student then did (like a reminder about spelling followed by a student erasing), name that connection, and use the lens it fits.,
-   "judgmentLevel": the DESE performance level this evidence most supports, exactly one of: ${LEVELS.join(", ")}, or "Not enough evidence" if the notes don't support a judgment for this indicator.,
+   "judgmentLevel": the ${fw.rubricShort} performance level this evidence most supports, exactly one of: ${fw.levels.join(", ")}, or "Not enough evidence" if the notes don't support a judgment for this ${fw.unit}.,
    "judgment": one or two sentences stating that judgment against the rubric and the evidence it rests on. Be honest and specific. If the evidence is mixed, say what would move it up. If this indicator rests on only two or three notes, or you'd list it under thinEvidence, either use "Not enough evidence" or say plainly in this sentence that the rating is tentative and what the principal would need to see to confirm it.}
 
 "flags":
@@ -110,5 +121,5 @@ Return JSON with these keys:
 
 Lens rules: apply the lens guidance above for every lens that's on. Write about conditions around a behavior and the teacher's response, never about a student's character. Describe patterns, not individual students, and never repeat a student identifier from the notes in a way that characterizes that student. A judgment is about the teacher's practice, never about students.
 
-${STYLE_RULES}`;
+${styleRules()}`;
 }

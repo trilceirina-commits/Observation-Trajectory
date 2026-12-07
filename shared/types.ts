@@ -33,7 +33,7 @@ export interface FeedbackBlock {
   claim: string;
   evidence: string[];
   impact: string;
-  judgmentLevel: string; // one of the four DESE levels, or "Not enough evidence"
+  judgmentLevel: string; // one of the framework's levels, or "Not enough evidence"
   judgment: string;
 }
 

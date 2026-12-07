@@ -1,3 +1,4 @@
+import { serverFramework } from "./framework.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -25,5 +26,5 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(`Observation Trajectory running on port ${port}`);
+  console.log(`${serverFramework().appName} running on port ${port}`);
 });

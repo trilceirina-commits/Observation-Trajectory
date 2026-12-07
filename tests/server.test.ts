@@ -138,6 +138,53 @@ describe("prompts", () => {
   });
 });
 
+describe("versions (FRAMEWORK secret)", () => {
+  const ncSetup: SetupInfo = { ...setup, focusIndicators: ["IIa", "IVc"] };
+  const natSetup: SetupInfo = { ...setup, focusIndicators: ["S3", "S8"] };
+
+  it("defaults to MA and reports the version to the browser", async () => {
+    delete process.env.FRAMEWORK;
+    const res = await request(createApp()).get("/api/access");
+    expect(res.body.framework).toBe("MA");
+    expect(buildFeedbackPrompt({ setup, lookFors: [], notes: "note" })).toContain("Massachusetts");
+  });
+
+  it("NC uses NCEES elements and NC levels, with no Massachusetts text", async () => {
+    process.env.FRAMEWORK = "nc";
+    try {
+      const p = buildFeedbackPrompt({ setup: ncSetup, lookFors: [], notes: "note" });
+      expect(p).toContain("North Carolina");
+      expect(p).toContain("IIa Provide a nurturing environment for each child");
+      expect(p).toContain("Accomplished");
+      expect(p).not.toMatch(/Massachusetts|DESE|Skillful Leader/);
+      const { app, cookie } = await signedIn();
+      expect((await request(app).get("/api/access")).body.framework).toBe("NC");
+      expect((await request(app).post("/api/look-fors").set("Cookie", cookie).send({ setup })).status).toBe(400);
+      const res = await request(app).post("/api/feedback").set("Cookie", cookie)
+        .send({ setup: ncSetup, lookFors: [], notes: "[9:00] Students talked in pairs about the article and pointed at the text." });
+      expect(res.status).toBe(200);
+      expect(res.body.data.blocks.map((b: { indicator: string }) => b.indicator)).toEqual(["IIa", "IVc"]);
+      expect(parseFeedback(JSON.stringify({ blocks: [{ indicator: "iva.", judgmentLevel: "accomplished" }] }), ["IVa"]).blocks[0])
+        .toMatchObject({ indicator: "IVa", judgmentLevel: "Accomplished" });
+    } finally {
+      delete process.env.FRAMEWORK;
+    }
+  });
+
+  it("National uses InTASC standards and general levels", () => {
+    process.env.FRAMEWORK = "NATIONAL";
+    try {
+      const p = buildLookForPrompt(natSetup, false);
+      expect(p).toContain("InTASC");
+      expect(p).toContain("S3 Learning Environments");
+      expect(p).not.toMatch(/Massachusetts|DESE|North Carolina/);
+      expect(buildFeedbackPrompt({ setup: natSetup, lookFors: [], notes: "n" })).toContain("Beginning, Developing, Proficient, Distinguished");
+    } finally {
+      delete process.env.FRAMEWORK;
+    }
+  });
+});
+
 describe("provider choice", async () => {
   const { resolveProvider, modelFor } = await import("../server/ai");
   it("prefers Replit integrations in order: Gemini, Anthropic, OpenAI", () => {

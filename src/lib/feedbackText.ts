@@ -1,5 +1,6 @@
 import type { Observation } from "./storage";
-import { indicatorLabel } from "../../shared/dese";
+import { indicatorLabel } from "../../shared/frameworks";
+import { fw } from "./framework";
 
 /** Plain text for pasting into the district's evaluation template. */
 export function feedbackText(obs: Observation): string {
@@ -11,7 +12,7 @@ export function feedbackText(obs: Observation): string {
   out.push("DRAFT for the principal to review and edit");
   out.push("");
   for (const b of f.blocks) {
-    out.push(indicatorLabel(b.indicator));
+    out.push(indicatorLabel(fw(), b.indicator));
     out.push(`Claim: ${b.claim}`);
     out.push("Evidence:");
     for (const e of b.evidence) out.push(`- ${e}`);

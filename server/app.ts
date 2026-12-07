@@ -5,7 +5,8 @@ import { clearAccess, codeMatches, grantAccess, hasAccess, rateLimit, requireAcc
 import { createReply } from "./reply.js";
 import { buildFeedbackPrompt, buildLookForPrompt } from "./prompts.js";
 import { parseFeedback, parseLookFors } from "./parse.js";
-import { INDICATORS, MAX_INDICATORS } from "../shared/dese.js";
+import { MAX_INDICATORS } from "../shared/frameworks.js";
+import { serverFramework } from "./framework.js";
 import { LENSES } from "../shared/lenses.js";
 import type { FeedbackRequest, LensId, LookFor, LookForRequest, SetupInfo } from "../shared/types.js";
 
@@ -24,10 +25,11 @@ function str(value: unknown, max: number, field: string): string {
 
 export function checkSetup(value: unknown): SetupInfo {
   const s = (value ?? {}) as Record<string, unknown>;
-  const valid = new Set(INDICATORS.map(i => i.code));
+  const fw = serverFramework();
+  const valid = new Set(fw.indicators.map(i => i.code));
   const focus = Array.isArray(s.focusIndicators) ? s.focusIndicators.filter((c): c is string => typeof c === "string" && valid.has(c)) : [];
   if (focus.length < 1 || focus.length > MAX_INDICATORS) {
-    throw new InputError(`Choose between 1 and ${MAX_INDICATORS} focus indicators.`);
+    throw new InputError(`Choose between 1 and ${MAX_INDICATORS} focus ${fw.unitPlural}.`);
   }
   const lensIds = new Set(LENSES.map(l => l.id));
   const lenses = Array.isArray(s.lenses) ? s.lenses.filter((l): l is LensId => typeof l === "string" && lensIds.has(l as LensId)) : [];
@@ -130,7 +132,7 @@ export function createApp(): Express {
   app.use("/api", express.json({ limit: "15mb" }));
 
   app.get("/api/access", (req, res) => {
-    res.json({ access: hasAccess(req), aiConfigured: aiIsConfigured() });
+    res.json({ access: hasAccess(req), aiConfigured: aiIsConfigured(), framework: serverFramework().id });
   });
 
   app.post("/api/access", rateLimit(10, 60_000), (req, res) => {
