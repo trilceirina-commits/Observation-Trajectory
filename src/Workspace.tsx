@@ -265,7 +265,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
             <TabButton active={view === "feedback"} disabled={!obs.feedback && !feedbackBusy && !feedbackError} onClick={() => setView("feedback")}>Feedback</TabButton>
           </div>
           <div className="flex items-center gap-2">
-            {view === "feedback" && obs.feedback && <CopyAll text={feedbackText(obs)} />}
+            {view === "feedback" && obs.feedback && <CopyWriteUp text={feedbackText(obs)} />}
             <HeaderButton onClick={startOver}>New observation</HeaderButton>
           </div>
         </header>
@@ -376,11 +376,12 @@ function HeaderButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-function CopyAll({ text }: { text: string }) {
+function CopyWriteUp({ text }: { text: string }) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle");
   return (
     <button
       type="button"
+      title="Copies the write-up for the district template: each indicator's claim, evidence, impact, and judgment, plus the conference plan. The evidence checks and participation pattern stay here for you."
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -392,7 +393,7 @@ function CopyAll({ text }: { text: string }) {
       }}
       className="rounded-md border border-line px-3 py-2 text-[0.75rem] font-bold uppercase tracking-wider text-sage transition hover:bg-card"
     >
-      {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : "Copy all"}
+      {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : "Copy write-up"}
     </button>
   );
 }
@@ -542,7 +543,7 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <CopyAll text={feedbackText(obs)} />
+        <CopyWriteUp text={feedbackText(obs)} />
         <HeaderButton onClick={onRedraft}>Draft again</HeaderButton>
       </div>
     </div>
