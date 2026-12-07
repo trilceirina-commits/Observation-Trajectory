@@ -21,7 +21,8 @@ const STYLE_RULES = `Writing rules:
 - Plain language a busy principal can use right away. Warm, direct, and specific to this lesson.
 - Use DESE indicator codes and names exactly as written (for example "II-A Instruction").
 - Don't name scholars or frameworks. Don't invent details that aren't in the material you were given.
-- Never frame students, families, or languages through deficits. Name design features and conditions instead.
+- Never frame students, families, or languages through deficits. Name design features and conditions instead. Don't describe students by a need or ability label ("students who need more support," "struggling learners," "low students"). Say what the notes show, like "the two students with reading IEPs" or "students still on the first paragraph at 9:12."
+- Write the way a principal talks to a colleague: contractions ("let's," "I'd," "didn't"), no stiff phrasing like "Let us," and no stock phrases like "diverse voices," "meaning-making," or "foster a safe environment."
 - No markdown, no asterisks, no bold, no em dashes, no emojis.
 - Return only valid JSON in exactly the shape described. No text before or after it.`;
 
@@ -93,7 +94,7 @@ Return JSON with these keys:
    "evidence": 2 to 5 strings taken only from the notes, each starting with its time in brackets if the note has one, quoting the teacher and students where the notes quote them. Never add evidence that isn't in the notes. Every pattern the claim or impact names must have at least one evidence line here that shows it (for example, if the impact says share-outs came from a narrow group, include the note that shows who was called on).,
    "impact": what the evidence shows about the impact on student learning, including which students had access to the thinking and which didn't, and why that matters for this lesson's goal. Say only what the evidence lines above show. When a note connects a teacher direction to what a student then did (like a reminder about spelling followed by a student erasing), name that connection, and use the lens it fits.,
    "judgmentLevel": the DESE performance level this evidence most supports, exactly one of: ${LEVELS.join(", ")}, or "Not enough evidence" if the notes don't support a judgment for this indicator.,
-   "judgment": one or two sentences stating that judgment against the rubric and the evidence it rests on. Be honest and specific. If the evidence is mixed, say what would move it up.}
+   "judgment": one or two sentences stating that judgment against the rubric and the evidence it rests on. Be honest and specific. If the evidence is mixed, say what would move it up. If this indicator rests on only two or three notes, or you'd list it under thinEvidence, either use "Not enough evidence" or say plainly in this sentence that the rating is tentative and what the principal would need to see to confirm it.}
 
 "flags":
   {"thinEvidence": claims or judgments supported by only one note, or by a note that doesn't clearly show it. Each a short sentence. Empty list if none.,
@@ -103,8 +104,8 @@ Return JSON with these keys:
 "participationPattern": two or three sentences on who got called on, who talked, and who was redirected, as far as the notes show, naming patterns without naming individual students. Describe groups only by what the notes actually record (where they sat, an IEP or ELD status the notes mention), never by a need or ability label like "students needing support" or "struggling students." Don't turn one or two students into a group: if the notes show it for one student, say "one student," and say how many when it's a small number. Empty string if the notes don't show it.
 
 "conference":
-  {"opening": one open question that invites the teacher's own read of the lesson. Don't open with praise or the principal's opinion, and don't point the teacher toward a particular part of the lesson. Strengths belong in the points.,
-   "points": two or three conversation points, each starting from a piece of evidence (what was seen or heard) and ending in a question. Describe what happened in the order the notes show it, and don't state causes the notes don't show (for example, don't say a student was stuck and therefore got up, unless the notes say so).,
+  {"opening": one short, open question and nothing else. No praise, no "I noticed," no opinion, and no steering toward a part of the lesson. Good: "How do you think the lesson went?" or "What stood out to you about how students worked today?" Not this: "I noticed great partner talk today. How did you feel it went?" Strengths belong in the points.,
+   "points": two or three conversation points. Each one starts with something specific that was seen or heard (with the time if the notes have it) and ends with a question mark, asking the teacher what she noticed or what she makes of it. Example shape: "At 9:27 all three answers came from the same table, even with popsicle sticks. What did you notice about who was sharing?" Describe what happened in the order the notes show it, and don't state causes the notes don't show.,
    "nextSteps": one or two concrete next steps the teacher could try in the next few weeks, built on something already working in the lesson where possible. If a step touches a system bigger than one classroom, like a schoolwide behavior chart, say it's a conversation to have rather than a directive.}
 
 Lens rules: apply the lens guidance above for every lens that's on. Write about conditions around a behavior and the teacher's response, never about a student's character. Describe patterns, not individual students, and never repeat a student identifier from the notes in a way that characterizes that student. A judgment is about the teacher's practice, never about students.
