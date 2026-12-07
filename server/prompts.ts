@@ -100,7 +100,7 @@ Return JSON with these keys:
    "highInference": notes that state a conclusion instead of what was seen or heard (like "students were disengaged" or "kids were off task"), each {"note": the note quoted exactly, "question": a question the principal could ask themselves to recall what they actually saw}. Empty list if none.,
    "normsCheck": places where the notes may read quiet, stillness, or compliance as engagement, or read talk, movement, or home language use as off task, plus any note where a behavior label explains what happened instead of describing it, and any redirect with nothing noted about what came just before it. Name each one gently. Empty list if none.}
 
-"participationPattern": two or three sentences on who got called on, who talked, and who was redirected, as far as the notes show, naming patterns without naming individual students. Empty string if the notes don't show it.
+"participationPattern": two or three sentences on who got called on, who talked, and who was redirected, as far as the notes show, naming patterns without naming individual students. Describe groups only by what the notes actually record (where they sat, an IEP or ELD status the notes mention), never by a need or ability label like "students needing support" or "struggling students." Don't turn one or two students into a group: if the notes show it for one student, say "one student," and say how many when it's a small number. Empty string if the notes don't show it.
 
 "conference":
   {"opening": one open question that invites the teacher's own read of the lesson. Don't open with praise or the principal's opinion, and don't point the teacher toward a particular part of the lesson. Strengths belong in the points.,
