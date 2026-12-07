@@ -45,7 +45,7 @@ const NO_EQUITY_WORDS = "Don't use the words \"equity,\" \"equitable,\" or \"ine
 
 const MA: Framework = {
   id: "MA",
-  appName: "MA Observation Trajectory",
+  appName: "MA Full Circle Observation",
   principal: "a Massachusetts principal",
   rubric: "the DESE Model Classroom Teacher Rubric (June 2024), used as written",
   rubricShort: "DESE",
@@ -78,7 +78,7 @@ const MA: Framework = {
 // Standard VI is student growth data, not observation, so it is left out.
 const NC: Framework = {
   id: "NC",
-  appName: "NC Observation Trajectory",
+  appName: "NC Full Circle Observation",
   principal: "a North Carolina principal",
   rubric: "the Rubric for Evaluating North Carolina Teachers in the North Carolina Educator Evaluation System (NCEES)",
   rubricShort: "NCEES",
@@ -124,7 +124,7 @@ const NC: Framework = {
 // InTASC Model Core Teaching Standards (CCSSO), a general set any state can map to.
 const NATIONAL: Framework = {
   id: "NATIONAL",
-  appName: "National Observation Trajectory",
+  appName: "National Full Circle Observation",
   principal: "a school principal",
   rubric: "the InTASC Model Core Teaching Standards, used as a general framework that most state and district rubrics map to",
   rubricShort: "InTASC",

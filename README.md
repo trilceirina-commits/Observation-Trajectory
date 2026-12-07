@@ -1,4 +1,4 @@
-# Observation Trajectory (MA, NC, and National)
+# Full Circle Observation (MA, NC, and National)
 
 A formal observation cycle for a principal: look-fors from the lesson, time-stamped notes, and a drafted claim, evidence, impact, and judgment write-up with a conference plan.
 
@@ -6,9 +6,9 @@ One codebase runs three versions. The `FRAMEWORK` secret picks which one:
 
 | `FRAMEWORK` | App name | Framework |
 | --- | --- | --- |
-| `MA` (default) | MA Observation Trajectory | DESE Model Classroom Teacher Rubric (June 2024) indicators and levels, Skillful Leader write-up |
-| `NC` | NC Observation Trajectory | NC Educator Evaluation System teacher rubric, Standards I to V elements (IIa, IVc, ...) and NC levels (Not Demonstrated to Distinguished) |
-| `NATIONAL` | National Observation Trajectory | InTASC Model Core Teaching Standards (S1 to S10) with general levels (Beginning, Developing, Proficient, Distinguished), for demos |
+| `MA` (default) | MA Full Circle Observation | DESE Model Classroom Teacher Rubric (June 2024) indicators and levels, Skillful Leader write-up |
+| `NC` | NC Full Circle Observation | NC Educator Evaluation System teacher rubric, Standards I to V elements (IIa, IVc, ...) and NC levels (Not Demonstrated to Distinguished) |
+| `NATIONAL` | National Full Circle Observation | InTASC Model Core Teaching Standards (S1 to S10) with general levels (Beginning, Developing, Proficient, Distinguished), for demos |
 
 Each version is its own Replit project imported from this same repository, with its own `FRAMEWORK`, access codes, and AI connection. A fix pushed here reaches all three after each one pulls. Each version's framework lives in `shared/frameworks.ts`.
 
