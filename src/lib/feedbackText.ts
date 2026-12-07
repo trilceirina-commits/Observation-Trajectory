@@ -19,13 +19,6 @@ export function feedbackText(obs: Observation): string {
     out.push(`Judgment (${b.judgmentLevel}): ${b.judgment}`);
     out.push("");
   }
-  out.push("Post-observation conference");
-  out.push(`Opening question: ${f.conference.opening}`);
-  for (const p of f.conference.points) out.push(`- ${p}`);
-  if (f.conference.nextSteps.length) {
-    out.push("Possible next steps:");
-    for (const n of f.conference.nextSteps) out.push(`- ${n}`);
-  }
   return out.join("\n").trim();
 }
 
