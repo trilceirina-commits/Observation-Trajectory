@@ -89,9 +89,9 @@ Return JSON with these keys:
 
 "blocks": one item per focus indicator (${setup.focusIndicators.join(", ")}), in that order, each:
   {"indicator": the code,
-   "claim": one or two sentences naming a specific, observable pattern in the teacher's practice. Where the lenses apply, the claim itself names which students the practice reached or didn't.,
-   "evidence": 2 to 4 strings taken only from the notes, each starting with its time in brackets if the note has one, quoting the teacher and students where the notes quote them. Never add evidence that isn't in the notes.,
-   "impact": what the evidence shows about the impact on student learning, including which students had access to the thinking and which didn't, and why that matters for this lesson's goal.,
+   "claim": one or two sentences naming a specific, observable pattern in the teacher's practice. Where the lenses apply, the claim itself names which students the practice reached or didn't. Be precise about what kind of access is missing. A student who did the thinking in partner talk (in any language) but wasn't heard in whole group had access to the content and not to the whole-group floor, so say that, and don't group students together under one gap unless the notes show it for each of them.,
+   "evidence": 2 to 5 strings taken only from the notes, each starting with its time in brackets if the note has one, quoting the teacher and students where the notes quote them. Never add evidence that isn't in the notes. Every pattern the claim or impact names must have at least one evidence line here that shows it (for example, if the impact says share-outs came from a narrow group, include the note that shows who was called on).,
+   "impact": what the evidence shows about the impact on student learning, including which students had access to the thinking and which didn't, and why that matters for this lesson's goal. Say only what the evidence lines above show. When a note connects a teacher direction to what a student then did (like a reminder about spelling followed by a student erasing), name that connection, and use the lens it fits.,
    "judgmentLevel": the DESE performance level this evidence most supports, exactly one of: ${LEVELS.join(", ")}, or "Not enough evidence" if the notes don't support a judgment for this indicator.,
    "judgment": one or two sentences stating that judgment against the rubric and the evidence it rests on. Be honest and specific. If the evidence is mixed, say what would move it up.}
 
@@ -103,9 +103,9 @@ Return JSON with these keys:
 "participationPattern": two or three sentences on who got called on, who talked, and who was redirected, as far as the notes show, naming patterns without naming individual students. Empty string if the notes don't show it.
 
 "conference":
-  {"opening": one open question that invites the teacher's own read of the lesson.,
-   "points": two or three conversation points, each tied to a piece of evidence.,
-   "nextSteps": one or two concrete next steps.}
+  {"opening": one open question that invites the teacher's own read of the lesson. Don't open with praise or the principal's opinion, and don't point the teacher toward a particular part of the lesson. Strengths belong in the points.,
+   "points": two or three conversation points, each starting from a piece of evidence (what was seen or heard) and ending in a question. Describe what happened in the order the notes show it, and don't state causes the notes don't show (for example, don't say a student was stuck and therefore got up, unless the notes say so).,
+   "nextSteps": one or two concrete next steps the teacher could try in the next few weeks, built on something already working in the lesson where possible. If a step touches a system bigger than one classroom, like a schoolwide behavior chart, say it's a conversation to have rather than a directive.}
 
 Lens rules: apply the lens guidance above for every lens that's on. Write about conditions around a behavior and the teacher's response, never about a student's character. Describe patterns, not individual students, and never repeat a student identifier from the notes in a way that characterizes that student. A judgment is about the teacher's practice, never about students.
 
