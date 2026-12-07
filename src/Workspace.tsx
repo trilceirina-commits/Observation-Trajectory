@@ -7,7 +7,7 @@ import {
   blankObservation, forgetTeacher, loadCurrent, loadTeachers, rememberTeacher, saveCurrent, timeStamp,
   type Observation,
 } from "./lib/storage";
-import { feedbackText } from "./lib/feedbackText";
+import { conferencePrepText, feedbackText } from "./lib/feedbackText";
 
 const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 const SUBJECTS = ["ELA", "Math", "Science", "Social Studies", "Arts", "World Languages", "PE and Health", "Other"];
@@ -89,7 +89,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
 
   function startOver() {
     const hasWork = obs.notes.trim() || obs.feedback || obs.lookFors.length;
-    if (hasWork && !window.confirm("Start a new observation? This clears the notes, look-fors, and feedback. Copy anything you need first.")) return;
+    if (hasWork && !window.confirm("Start a new observation? This erases the notes, look-fors, and feedback from this browser. Copy the write-up and your conference prep first if you need them.")) return;
     if (s.teacherLabel.trim()) setTeachers(rememberTeacher(s.teacherLabel));
     setObs(blankObservation({ focusIndicators: s.focusIndicators, lenses: s.lenses }));
     setFile(null);
@@ -265,7 +265,7 @@ export default function Workspace({ aiConfigured, onSignOut }: { aiConfigured: b
             <TabButton active={view === "feedback"} disabled={!obs.feedback && !feedbackBusy && !feedbackError} onClick={() => setView("feedback")}>Feedback</TabButton>
           </div>
           <div className="flex items-center gap-2">
-            {view === "feedback" && obs.feedback && <CopyWriteUp text={feedbackText(obs)} />}
+            {view === "feedback" && obs.feedback && <CopyWriteUp obs={obs} />}
             <HeaderButton onClick={startOver}>New observation</HeaderButton>
           </div>
         </header>
@@ -376,12 +376,12 @@ function HeaderButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-function CopyWriteUp({ text }: { text: string }) {
+function CopyButtonLarge({ text, label, title }: { text: string; label: string; title: string }) {
   const [state, setState] = useState<"idle" | "copied" | "error">("idle");
   return (
     <button
       type="button"
-      title="Copies the write-up for the district template: each indicator's claim, evidence, impact, and judgment, plus the conference plan. The evidence checks and participation pattern stay here for you."
+      title={title}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -393,7 +393,7 @@ function CopyWriteUp({ text }: { text: string }) {
       }}
       className="rounded-md border border-line px-3 py-2 text-[0.75rem] font-bold uppercase tracking-wider text-sage transition hover:bg-card"
     >
-      {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : "Copy write-up"}
+      {state === "copied" ? "Copied" : state === "error" ? "Copy failed" : label}
     </button>
   );
 }
@@ -463,6 +463,17 @@ function levelStyle(level: string): string {
   return "bg-card text-muted";
 }
 
+const WRITE_UP_TITLE = "Copies the write-up for the district template: each indicator's claim, evidence, impact, and judgment, plus the conference plan.";
+const PREP_TITLE = "Copies your conference prep: the evidence checks, the participation pattern, and the conference plan. Paste it into your own notes, not the evaluation.";
+
+function CopyWriteUp({ obs }: { obs: Observation }) {
+  return <CopyButtonLarge text={feedbackText(obs)} label="Copy write-up" title={WRITE_UP_TITLE} />;
+}
+
+function CopyPrep({ obs }: { obs: Observation }) {
+  return <CopyButtonLarge text={conferencePrepText(obs)} label="Copy conference prep" title={PREP_TITLE} />;
+}
+
 function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback: Feedback; onRedraft: () => void }) {
   const f = feedback;
   const s = obs.setup;
@@ -478,6 +489,7 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
           {[s.teacherLabel, s.grade && `Grade ${s.grade}`, s.content].filter(Boolean).join(" · ")}
         </p>
         <p className="mt-3 text-sm text-muted">Built only from your notes. Read it against what you saw, and change anything, especially the judgment, before it goes into the evaluation.</p>
+        <SaveNote />
       </div>
 
       {f.blocks.map(b => (
@@ -498,6 +510,14 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
           </Part>
         </section>
       ))}
+
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-card/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">That's the write-up for the evaluation (Copy write-up also brings the conference plan along). Everything below is for you, to check your evidence and get ready for the conversation with the teacher.</p>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <CopyWriteUp obs={obs} />
+          <CopyPrep obs={obs} />
+        </div>
+      </div>
 
       {hasFlags && (
         <section className="rounded-xl border border-gold/30 bg-gold-soft p-6">
@@ -543,10 +563,25 @@ function FeedbackView({ obs, feedback, onRedraft }: { obs: Observation; feedback
       </section>
 
       <div className="flex flex-wrap gap-2">
-        <CopyWriteUp text={feedbackText(obs)} />
+        <CopyPrep obs={obs} />
         <HeaderButton onClick={onRedraft}>Draft again</HeaderButton>
       </div>
     </div>
+  );
+}
+
+function SaveNote() {
+  return (
+    <details className="mt-3 rounded-lg border border-line bg-white px-4 py-3 text-sm">
+      <summary className="cursor-pointer font-semibold text-ink">Saved in this browser only. What that means</summary>
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-muted">
+        <li>Your choices, notes, look-fors, and this feedback stay in this browser on this computer, and nowhere else. Nothing is kept on a server.</li>
+        <li>If you leave the tab open, or close the tab or the whole browser by accident, it'll all be here when you come back to this page.</li>
+        <li>It won't be there on a different computer or a different browser, and a private or incognito window forgets everything when it closes.</li>
+        <li>Clicking New observation or clearing your browsing history erases it. Only one observation is kept at a time, so copy the write-up and your prep before you start the next one.</li>
+        <li>Uploaded lesson files aren't saved, only the look-fors they produced.</li>
+      </ul>
+    </details>
   );
 }
 
