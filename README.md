@@ -33,7 +33,9 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 | Secret | What it's for |
 | --- | --- |
 | `FRAMEWORK` | `MA`, `NC`, or `NATIONAL`. Leave it out for MA |
-| `APP_ACCESS_CODES` | One or more access codes, comma separated, for example `ma-pilot-2026` |
+| `APP_ACCESS_CODES` | One or more shared access codes, comma separated, for example `ma-pilot-2026`. These keep working alongside per-person codes |
+| `ADMIN_PASSWORD` | Password for the `/admin` page, where you make per-person codes (8+ characters) |
+| `SUPABASE_DATABASE_URL` | Connection string for the Supabase database that holds per-person codes (table `observation_codes`, see `migrations/`) |
 | `SESSION_SECRET` | Any long random string (16+ characters), used to sign the access cookie |
 | AI connection | Any one of Replit's AI Integrations: Gemini (`gemini-3.1-pro-preview`), Anthropic Claude (`claude-sonnet-5`), or OpenAI (`gpt-5.5`). The app uses the first one it finds, in that order. Direct keys also work: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |
 | `AI_MODEL` (optional) | Overrides the default model for whichever provider is connected |
