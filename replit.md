@@ -21,9 +21,17 @@ One screen, laid out like the Curriculum Analyzer:
 
 Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), Multilingual Learners, Students with Disabilities (IEP and 504), Language-Based Learning Disabilities, and Beyond Done.
 
+## Per-person access codes
+
+- Make them at `/admin` in each version. A code only works in the version it was made in (NC codes start with NC, MA with MA, National with US).
+- Each code has a label (who it's for), an end date (21 days by default), and a write-up allowance (15 by default). The admin list shows write-ups drafted, look-for runs, sign-ins, and last used.
+- Turning a code off or deleting it ends access right away, even for a browser that's already signed in.
+- A write-up that fails doesn't count against the allowance.
+- Only a hash of each code is stored, plus its last four characters, so the full code shows once when it's made.
+
 ## Privacy
 
-- Observations are saved only in the principal's browser (localStorage). Nothing is stored on the server.
+- Observations are saved only in the principal's browser (localStorage). The server stores no lesson text, notes, or write-ups. For per-person codes it stores only access metadata (label, dates, counts).
 - Uploaded lesson files are sent for the planning step and not kept.
 - Server logs record only AI stage, finish reason, and token counts, never lesson text, notes, or answers.
 - Student names are kept out by design: the app asks for initials or seat numbers and flags labels that look like names.
@@ -33,7 +41,9 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 | Secret | What it's for |
 | --- | --- |
 | `FRAMEWORK` | `MA`, `NC`, or `NATIONAL`. Leave it out for MA |
-| `APP_ACCESS_CODES` | One or more access codes, comma separated, for example `ma-pilot-2026` |
+| `APP_ACCESS_CODES` | One or more shared access codes, comma separated, for example `ma-pilot-2026`. These keep working alongside per-person codes |
+| `ADMIN_PASSWORD` | Password for the `/admin` page, where you make per-person codes (8+ characters) |
+| `SUPABASE_DATABASE_URL` | Connection string for the Supabase database that holds per-person codes (table `observation_codes`, see `migrations/`). The same value as `DATABASE_URL` in the Ways In demo project |
 | `SESSION_SECRET` | Any long random string (16+ characters), used to sign the access cookie |
 | AI connection | Any one of Replit's AI Integrations: Gemini (`gemini-3.1-pro-preview`), Anthropic Claude (`claude-sonnet-5`), or OpenAI (`gpt-5.5`). The app uses the first one it finds, in that order. Direct keys also work: `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` |
 | `AI_MODEL` (optional) | Overrides the default model for whichever provider is connected |

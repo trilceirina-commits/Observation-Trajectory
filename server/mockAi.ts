@@ -7,6 +7,8 @@ import type { Stage } from "./ai.js";
  */
 export async function mockGenerate(stage: Stage, prompt: string): Promise<string> {
   await new Promise(r => setTimeout(r, Number(process.env.AI_MOCK_DELAY_MS ?? 400)));
+  // Tests only: pretend the AI service failed.
+  if (process.env.AI_MOCK_FAIL === "1") throw new Error("mock failure");
   const codes = (prompt.match(/Use only these indicator codes: ([^\n.]+)/)?.[1]
     ?? prompt.match(/one item per focus indicator \(([^)]+)\)/)?.[1]
     ?? "II-A, II-B").split(",").map(s => s.trim());

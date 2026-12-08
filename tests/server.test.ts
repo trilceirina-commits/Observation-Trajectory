@@ -209,3 +209,126 @@ describe("provider choice", async () => {
     expect(modelFor("openai", { AI_MODEL: "gpt-4.1" })).toBe("gpt-4.1");
   });
 });
+
+describe("per-person codes and the admin page", async () => {
+  const { resetCodeStoreForTests, codeStore } = await import("../server/codeStore");
+
+  async function admin() {
+    process.env.CODE_STORE = "memory";
+    process.env.ADMIN_PASSWORD = "admin-pass-123";
+    resetCodeStoreForTests();
+    const app = createApp();
+    const login = await request(app).post("/api/admin/login").send({ password: "admin-pass-123" });
+    expect(login.status).toBe(200);
+    return { app, adminCookie: login.headers["set-cookie"] as unknown as string[] };
+  }
+
+  async function makeCode(app: ReturnType<typeof createApp>, adminCookie: string[], body: object = {}) {
+    const res = await request(app).post("/api/admin/codes").set("Cookie", adminCookie).send({ label: "Jordan Lee, Example Schools", ...body });
+    expect(res.status).toBe(201);
+    return res.body as { code: string; record: { id: string } };
+  }
+
+  afterAll(() => {
+    delete process.env.CODE_STORE;
+    delete process.env.ADMIN_PASSWORD;
+    resetCodeStoreForTests();
+  });
+
+  it("keeps the admin page locked without the password", async () => {
+    const { app } = await admin();
+    expect((await request(app).post("/api/admin/login").send({ password: "wrong" })).status).toBe(401);
+    expect((await request(app).get("/api/admin/codes")).status).toBe(401);
+    expect((await request(app).post("/api/admin/codes").send({ label: "x" })).status).toBe(401);
+  });
+
+  it("makes a readable code that signs in, ignoring case and dashes, and counts use", async () => {
+    const { app, adminCookie } = await admin();
+    const { code } = await makeCode(app, adminCookie, { draftLimit: 2, days: 21 });
+    expect(code).toMatch(/^MA-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    const signIn = await request(app).post("/api/access").send({ code: code.toLowerCase().replace(/-/g, " ") });
+    expect(signIn.status).toBe(200);
+    const cookie = signIn.headers["set-cookie"] as unknown as string[];
+    expect((await request(app).get("/api/access").set("Cookie", cookie)).body.access).toBe(true);
+    expect((await request(app).post("/api/look-fors").set("Cookie", cookie).send({ setup })).status).toBe(200);
+    const notes = "[9:01] T: turn and talk with your partner about one change in your neighborhood.";
+    expect((await request(app).post("/api/feedback").set("Cookie", cookie).send({ setup, notes })).status).toBe(200);
+    const list = await request(app).get("/api/admin/codes").set("Cookie", adminCookie);
+    expect(list.body.codes[0]).toMatchObject({ label: "Jordan Lee, Example Schools", draftsUsed: 1, lookForsUsed: 1, signIns: 1, status: "Active" });
+    expect(list.body.codes[0].code).toBeUndefined();
+    expect(JSON.stringify(list.body)).not.toContain(code);
+  });
+
+  it("stops at the write-up limit and doesn't count a failed draft", async () => {
+    const { app, adminCookie } = await admin();
+    const { code, record } = await makeCode(app, adminCookie, { draftLimit: 1 });
+    const cookie = (await request(app).post("/api/access").send({ code })).headers["set-cookie"] as unknown as string[];
+    expect((await request(app).post("/api/feedback").set("Cookie", cookie).send({ setup, notes: "short" })).status).toBe(400);
+    const notes = "[9:01] T: turn and talk with your partner about one change in your neighborhood.";
+    expect((await request(app).post("/api/feedback").set("Cookie", cookie).send({ setup, notes })).status).toBe(200);
+    expect((await codeStore()!.findById(record.id))!.draftsUsed).toBe(1);
+    const over = await request(app).post("/api/feedback").set("Cookie", cookie).send({ setup, notes });
+    expect(over.status).toBe(403);
+    expect(over.body.error).toContain("trilce@thepichonamethod.com");
+    expect((await request(app).get("/api/access").set("Cookie", cookie)).body).toMatchObject({ access: false, ended: true });
+    expect((await request(app).post("/api/access").send({ code })).status).toBe(403);
+  });
+
+  it("refunds the write-up when the AI step fails", async () => {
+    const { app, adminCookie } = await admin();
+    const { code, record } = await makeCode(app, adminCookie, { draftLimit: 3 });
+    const cookie = (await request(app).post("/api/access").send({ code })).headers["set-cookie"] as unknown as string[];
+    process.env.AI_MOCK_FAIL = "1";
+    try {
+      const notes = "[9:01] T: turn and talk with your partner about one change in your neighborhood.";
+      const res = await request(app).post("/api/feedback").set("Cookie", cookie).send({ setup, notes });
+      expect(res.status).toBe(502);
+    } finally {
+      delete process.env.AI_MOCK_FAIL;
+    }
+    expect((await codeStore()!.findById(record.id))!.draftsUsed).toBe(0);
+  });
+
+  it("turning a code off or deleting it ends access right away", async () => {
+    const { app, adminCookie } = await admin();
+    const a = await makeCode(app, adminCookie);
+    const b = await makeCode(app, adminCookie, { label: "Second person" });
+    const ca = (await request(app).post("/api/access").send({ code: a.code })).headers["set-cookie"] as unknown as string[];
+    const cb = (await request(app).post("/api/access").send({ code: b.code })).headers["set-cookie"] as unknown as string[];
+    expect((await request(app).post(`/api/admin/codes/${a.record.id}/disable`).set("Cookie", adminCookie)).status).toBe(200);
+    expect((await request(app).post("/api/look-fors").set("Cookie", ca).send({ setup })).status).toBe(403);
+    expect((await request(app).post(`/api/admin/codes/${b.record.id}/delete`).set("Cookie", adminCookie)).status).toBe(200);
+    expect((await request(app).post("/api/look-fors").set("Cookie", cb).send({ setup })).status).toBe(403);
+    expect((await request(app).post("/api/admin/codes/not-an-id/delete").set("Cookie", adminCookie)).status).toBe(404);
+  });
+
+  it("a code from one version doesn't work in another, and shared codes still work", async () => {
+    const { app, adminCookie } = await admin();
+    const { code } = await makeCode(app, adminCookie);
+    process.env.FRAMEWORK = "NC";
+    try {
+      expect((await request(app).post("/api/access").send({ code })).status).toBe(401);
+      expect((await request(app).post("/api/access").send({ code: "Pilot-Code-1" })).status).toBe(200);
+      const nc = await request(app).post("/api/admin/codes").set("Cookie", adminCookie).send({ label: "NC person" });
+      expect(nc.status).toBe(401); // admin sign-in is per version
+    } finally {
+      delete process.env.FRAMEWORK;
+    }
+  });
+
+  it("checks the code form", async () => {
+    const { app, adminCookie } = await admin();
+    expect((await request(app).post("/api/admin/codes").set("Cookie", adminCookie).send({ label: "" })).status).toBe(400);
+    expect((await request(app).post("/api/admin/codes").set("Cookie", adminCookie).send({ label: "x", draftLimit: 0 })).status).toBe(400);
+    expect((await request(app).post("/api/admin/codes").set("Cookie", adminCookie).send({ label: "x", days: 1000 })).status).toBe(400);
+  });
+
+  it("reports when per-person codes aren't set up", async () => {
+    delete process.env.CODE_STORE;
+    resetCodeStoreForTests();
+    process.env.ADMIN_PASSWORD = "admin-pass-123";
+    const app = createApp();
+    const s = await request(app).get("/api/admin/session");
+    expect(s.body).toMatchObject({ configured: true, storeConfigured: false });
+  });
+});

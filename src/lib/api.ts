@@ -20,7 +20,7 @@ export async function postStream<T>(url: string, body: unknown): Promise<T> {
   }
   if (!response.headers.get("content-type")?.includes("text/event-stream")) {
     const data = await response.json().catch(() => null);
-    if (response.status === 401) window.dispatchEvent(new Event("access-changed"));
+    if (response.status === 401 || (response.status === 403 && data?.ended)) window.dispatchEvent(new Event("access-changed"));
     if (response.ok && data && "data" in data) return data.data as T;
     throw new ApiError(response.status, typeof data?.error === "string" ? data.error : CONNECTION_ERROR);
   }

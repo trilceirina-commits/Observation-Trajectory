@@ -23,7 +23,7 @@ Lenses: Voice and Thinking, Seen Through a Behavior Label (both on by default), 
 
 ## Privacy
 
-- Observations are saved only in the principal's browser (localStorage). Nothing is stored on the server.
+- Observations are saved only in the principal's browser (localStorage). The server stores no lesson text, notes, or write-ups. For per-person codes it stores only access metadata (label, dates, counts).
 - Uploaded lesson files are sent for the planning step and not kept.
 - Server logs record only AI stage, finish reason, and token counts, never lesson text, notes, or answers.
 - Student names are kept out by design: the app asks for initials or seat numbers and flags labels that look like names.
